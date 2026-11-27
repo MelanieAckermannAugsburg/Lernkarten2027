@@ -1,0 +1,422 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>WiB-Lernkarten</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Emilys+Candy&family=Nunito+Sans:ital,opsz,wght@0,6..12,400;0,6..12,600;0,6..12,800;1,6..12,400&display=swap">
+<style>
+/* Layout: eine Spalte, die Lernkarte sieht aus wie die Faltkarte aus Papier – Frage grau, gestrichelte Faltlinie, Antwort weiß */
+:root{
+  --bg:#EEF0F3; --surface:#FFFFFF; --qside:#E4E3E1; --ink:#1B1E24; --muted:#5B6270; --line:#1B1E24; --soft:#C9CDD4;
+  --accent:#1D4F91; --accent-ink:#FFFFFF; --good:#2D7A4B; --mid:#A86A12; --bad:#B0322A; --focus:#1D4F91;
+  --display:"Emilys Candy", "Comic Sans MS", cursive; --body:"Nunito Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15171B; --surface:#1F2228; --qside:#2C2F35; --ink:#ECEEF1; --muted:#A4AAB5; --line:#ECEEF1; --soft:#3D424B;
+  --accent:#8DB4EA; --accent-ink:#0F1C2E; --good:#6CC28E; --mid:#E0A94F; --bad:#EE8A80; --focus:#8DB4EA; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15171B; --surface:#1F2228; --qside:#2C2F35; --ink:#ECEEF1; --muted:#A4AAB5; --line:#ECEEF1; --soft:#3D424B;
+  --accent:#8DB4EA; --accent-ink:#0F1C2E; --good:#6CC28E; --mid:#E0A94F; --bad:#EE8A80; --focus:#8DB4EA; color-scheme:dark}
+*{box-sizing:border-box;border-radius:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 40px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;border-bottom:2px solid var(--line);padding-bottom:8px}
+h1{font-family:var(--display);font-weight:400;font-size:2rem;line-height:1.1;margin:0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.5px}
+h2{font-family:var(--display);font-weight:400;font-size:1.45rem;margin:0;text-wrap:balance}
+h3{font-size:1rem;margin:0;font-weight:800;letter-spacing:.02em}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:1.5px solid transparent;color:var(--ink);font:600 .95rem var(--body);padding:6px 10px;cursor:pointer}
+nav button[aria-current="true"]{border-color:var(--line)}
+button{font-family:var(--body)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border:2px solid var(--line);
+  background:var(--surface);color:var(--ink);font-weight:800;font-size:1rem;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.small{min-height:36px;padding:4px 10px;font-weight:600;font-size:.9rem}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.muted{color:var(--muted)}
+.panel{background:var(--surface);border:1.5px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.topic{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;border:1.5px solid var(--soft);padding:10px;cursor:pointer;background:var(--surface)}
+.topic:has(input:checked){border-color:var(--line)}
+.topic input{width:22px;height:22px;accent-color:var(--accent);margin:0}
+.topic .name{font-weight:700;line-height:1.25}
+.topic .meta{grid-column:2;font-size:.82rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.bar{height:8px;background:var(--qside);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--good)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1.5px solid var(--line)}
+.seg button{border:0;background:var(--surface);color:var(--ink);font:600 .92rem var(--body);padding:8px 12px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.check{display:flex;gap:10px;align-items:center;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--accent)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.mode{border:2px solid var(--line);background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:8px;text-align:left;color:var(--ink);cursor:pointer;font-size:1rem}
+.mode b{font-size:1.15rem}
+.mode span{color:var(--muted);font-size:.92rem}
+.mode:hover{background:var(--qside)}
+/* Karteikasten */
+.kasten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.fach{border:1.5px solid var(--line);background:var(--surface);padding:8px 4px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.fach strong{font-size:1.5rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.fach small{color:var(--muted);font-size:.75rem}
+/* Lernkarte */
+.progress{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.card{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,1.1fr);border:2px solid var(--line);background:var(--surface);min-height:260px}
+.strip{background:var(--qside);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 0;font-weight:800}
+.strip .wib{writing-mode:vertical-rl;transform:rotate(180deg);font-size:.8rem;letter-spacing:.15em;color:var(--muted)}
+.q{background:var(--qside);padding:18px;display:flex;flex-direction:column;gap:10px;justify-content:center;border-right:2px dashed var(--line)}
+.q .text{font-size:1.25rem;line-height:1.4}
+.q .hint{font-size:.9rem;color:var(--muted)}
+.a{padding:18px;display:flex;flex-direction:column;gap:8px;justify-content:center;min-width:0}
+.a ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:3px}
+.a p{margin:0}
+.a table{border-collapse:collapse;width:100%;font-size:.95rem}
+.a td{border:1px solid var(--line);padding:4px 6px;vertical-align:top}
+.a tr:first-child td{border-bottom-width:2.5px}
+.a b{font-weight:800}
+.cover{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);text-align:center;height:100%}
+.tag{display:inline-block;border:1.5px solid var(--ink);font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:1px 6px;align-self:flex-start}
+.speak{background:none;border:1.5px solid var(--soft);color:var(--ink);font:600 .85rem var(--body);padding:4px 8px;cursor:pointer;align-self:flex-start}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rate .btn{flex-direction:column;gap:0;line-height:1.2}
+.rate small{font-weight:600;font-size:.78rem;opacity:.85}
+.rate .r1{border-color:var(--bad);color:var(--bad)} .rate .r2{border-color:var(--mid);color:var(--mid)} .rate .r3{border-color:var(--good);color:var(--good)}
+textarea{width:100%;min-height:90px;font:1rem/1.45 var(--body);padding:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);resize:vertical}
+details summary{cursor:pointer;font-weight:600;color:var(--muted)}
+/* Prüfung */
+.exq{font-size:1.2rem;line-height:1.4;font-weight:600}
+.pts{font-variant-numeric:tabular-nums;font-weight:800}
+.ck{display:flex;flex-direction:column;gap:10px}
+.grp{display:flex;flex-direction:column;gap:6px}
+.grp h3 span{font-weight:600;color:var(--muted)}
+.ckrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--soft);padding-top:6px}
+.ckrow .boxes{display:flex;gap:6px}
+.ckrow label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--soft);padding:4px 8px;cursor:pointer;font-size:.85rem;font-weight:600;white-space:nowrap}
+.ckrow label:has(input:checked){border-color:var(--good);color:var(--good)}
+.ckrow input{width:20px;height:20px;accent-color:var(--good);margin:0}
+.model{border:1.5px dashed var(--line);padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.model .a{padding:0}
+.result-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.result-table td,.result-table th{border-bottom:1px solid var(--soft);padding:6px 4px;text-align:left;vertical-align:middle}
+.result-table td.n{text-align:right;white-space:nowrap}
+.big{font-size:2.6rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.confirm{border:2px solid var(--bad);padding:12px;display:flex;flex-direction:column;gap:8px}
+footer{font-size:.82rem;color:var(--muted);border-top:1px solid var(--soft);padding-top:10px}
+@media (max-width:640px){
+  body{font-size:16px}
+  h1{font-size:1.7rem}
+  .card{grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto}
+  .strip{grid-row:1 / span 2}
+  .q{border-right:0;border-bottom:2px dashed var(--line);min-height:150px}
+  .a{min-height:150px}
+  .q .text{font-size:1.12rem}
+  .kasten small{font-size:.68rem}
+  .rate .btn{padding:8px 6px;font-size:.92rem}
+}
+@media (prefers-reduced-motion:no-preference){.a.reveal{animation:open .25s ease-out}@keyframes open{from{opacity:.2;transform:translateY(-4px)}to{opacity:1;transform:none}}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>WiB-Lernkarten</h1>
+    <nav aria-label="Bereiche">
+      <button type="button" data-go="start" id="nav-start">Start</button>
+      <button type="button" data-go="learn" id="nav-learn">Karten lernen</button>
+      <button type="button" data-go="exam" id="nav-exam">Probeprüfung</button>
+    </nav>
+  </header>
+  <main id="view"></main>
+  <footer id="foot"></footer>
+</div>
+
+<script>
+const CARDS = [{"n": 1, "q": "Was sind Schlüsselqualifikationen? Warum sind sie wichtig?", "hint": "", "a": [{"t": "p", "h": "Fähigkeiten, die in <i>jedem</i> Beruf wichtig sind."}, {"t": "p", "h": "Sie helfen, erfolgreich zu arbeiten."}, {"t": "p", "h": ""}, {"t": "p", "h": "Das Fachwissen lernt man in der Ausbildung. Schlüsselqualifikationen muss man schon mitbringen."}]}, {"n": 2, "q": "Welche <b>Schlüsselqualifikationen</b> brauchst du in der <b>Arbeitswelt von morgen</b>? Beschreibe 2! (1/2)", "hint": "", "a": [{"t": "ul", "i": ["<b>Teamfähigkeit:</b> gut mit anderen zusammenarbeiten – zuhören, helfen, Kompromisse finden", "<b>Zuverlässigkeit:</b> Andere können sich auf dich verlassen, du hältst Absprachen ein.", "<b>Flexibilität:</b> sich an Veränderungen anpassen können (z. B. neue Arbeitszeiten)"]}]}, {"n": 3, "q": "Welche <b>Schlüsselqualifikationen</b> brauchst du in der <b>Arbeitswelt von morgen</b>? Beschreibe 2! (2/2)", "hint": "", "a": [{"t": "ul", "i": ["<b>Mobilität:</b> bereit sein, den Arbeitsort zu wechseln", "<b>Lernbereitschaft:</b> Neues lernen wollen und Fragen stellen (z. B. neue Technik)", "<b>Kommunikationsfähigkeit:</b> sich gut verständigen – zuhören, verständlich erklären, freundlich sein"]}]}, {"n": 4, "q": "Was ist eine duale Ausbildung?", "hint": "", "a": [{"t": "p", "h": "Dual = an zwei Orten lernen:"}, {"t": "ul", "i": ["im Betrieb (Praxis): 3–4 Tage pro Woche", "in der Berufsschule (Theorie): 1–2 Tage pro Woche"]}, {"t": "p", "h": "Ausbildungsvertrag mit dem Betrieb, jeden Monat Ausbildungsvergütung (2026 mind. 724 €). Dauer meist 3 bis 3,5 Jahre."}]}, {"n": 5, "q": "Nenne <b>3 Möglichkeiten nach dem Mittelschulabschluss</b>!", "hint": "", "a": [{"t": "ul", "i": ["<b>duale Ausbildung</b>", "<b>Berufsfachschule</b> (BFS)", "<b>Berufsgrundschuljahr</b> (BGJ)", "<b>Berufsvorbereitungsjahr</b> (BVJ)", "<b>Berufsvorbereitende Bildungsmaßnahme</b> (BvB)", "<b>FSJ / Bundesfreiwilligendienst</b>", "<b>ungelernt arbeiten</b>"]}]}, {"n": 6, "q": "Ausbildung oder gleich ungelernt Geld verdienen – was ist besser?", "hint": "", "a": [{"t": "p", "h": "Ungelernt gibt es am Anfang mehr Geld. Auf Dauer hat die Ausbildung vier Vorteile:"}, {"t": "ul", "i": ["mehr Geld", "sicherer Job – Ungelernte müssen zuerst gehen", "Aufstiegschancen (z. B. Meister/in)", "interessantere Arbeit statt jeden Tag dasselbe"]}]}, {"n": 7, "q": "Welche drei Wirtschaftssektoren gibt es?", "hint": "", "a": [{"t": "ul", "i": ["primär: Rohstoffe gewinnen (Landwirtschaft)", "sekundär: Produkte herstellen (Industrie, Handwerk)", "tertiär: Dienstleistungen (Handel, Pflege)"]}, {"t": "p", "h": "Heute arbeiten drei von vier Menschen im tertiären Sektor."}]}, {"n": 8, "q": "Was ist eine Dienstleistung?", "hint": "", "a": [{"t": "p", "h": "Arbeit für andere Menschen, bei der kein Produkt hergestellt wird."}, {"t": "p", "h": ""}, {"t": "p", "h": "<i>Beispiele:</i> Die Friseurin schneidet Haare, der Busfahrer bringt Menschen ans Ziel, die Ärztin untersucht Kranke."}]}, {"n": 9, "q": "Warum arbeiten immer mehr Menschen im <b>Dienstleistungsbereich</b>? Erkläre an <b>Beispielen</b>! (1/2)", "hint": "", "a": [{"t": "p", "h": "Auf dem Bauernhof und in der Fabrik braucht man weniger Menschen:"}, {"t": "ul", "i": ["<b>Maschinen übernehmen die Arbeit</b> (<i>ein Melkroboter melkt 80 Kühe</i>)", "<b>Produkte werden im Ausland billiger hergestellt</b> (<i>Stoffe aus Asien</i>)"]}]}, {"n": 10, "q": "Warum arbeiten immer mehr Menschen im <b>Dienstleistungsbereich</b>? Erkläre an <b>Beispielen</b>! (2/2)", "hint": "", "a": [{"t": "p", "h": "Dienstleistungen werden mehr gebraucht:"}, {"t": "ul", "i": ["<b>Menschen werden älter</b> → mehr Pflege (<i>Altenpfleger/in</i>)", "<b>Technik wird komplizierter</b> → mehr Beratung und Reparatur (<i>IT-Support</i>)", "<b>Mehr Freizeit und Geld</b> → mehr Service (<i>Fitnesstrainer/in</i>)"]}]}, {"n": 11, "q": "Woran erkennt man, ob ein Beruf Zukunft hat?", "hint": "", "a": [{"t": "ul", "i": ["Es fehlen Fachkräfte.", "Die Arbeit wird vor Ort gebraucht und kann nicht ins Ausland.", "Maschinen und Roboter können die Arbeit nicht übernehmen."]}, {"t": "p", "h": "<i>Gegenbeispiel:</i> Kassierer/in (Selbstbedienungskassen)"}]}, {"n": 12, "q": "Nenne <b>3 zukunftssichere Ausbildungsberufe</b> und <b>begründe</b>! (1/2)", "hint": "", "a": [{"t": "ul", "i": ["<b>Pflegefachassistenz:</b> <b>Menschen werden älter</b>, Roboter können nicht pflegen.", "<b>Elektroniker/in:</b> <b>Solaranlagen und E-Autos</b> – alles braucht Strom.", "<b>Anlagenmechaniker/in SHK:</b> <b>Wärmepumpen und Heizungen</b> – Arbeit vor Ort."]}]}, {"n": 13, "q": "Nenne <b>3 zukunftssichere Ausbildungsberufe</b> und <b>begründe</b>! (2/2)", "hint": "", "a": [{"t": "ul", "i": ["<b>Berufskraftfahrer/in:</b> <b>Viele gehen in Rente</b>, es fehlen schon heute Leute.", "<b>Fachkraft für Lagerlogistik:</b> <b>Online-Shopping</b> – immer mehr Pakete.", "<b>Kinderpfleger/in:</b> <b>Es fehlen Kita-Plätze</b> – Betreuung geht nur vor Ort."]}]}, {"n": 14, "q": "Nenne <b>6 Bestandteile</b> des <b>Berufsausbildungsvertrags</b>! (1/2)", "hint": "", "a": [{"t": "ul", "i": ["<b>Art und Ziel der Ausbildung</b> – welcher Beruf, was gelernt wird", "<b>Beginn und Dauer</b> – meist 3 bis 3,5 Jahre", "<b>Ausbildungsort</b> – Betrieb, Berufsschule", "<b>tägliche Arbeitszeit</b>"]}]}, {"n": 15, "q": "Nenne <b>6 Bestandteile</b> des <b>Berufsausbildungsvertrags</b>! (2/2)", "hint": "", "a": [{"t": "ul", "i": ["<b>Probezeit</b> – 1 bis 4 Monate", "<b>Vergütung</b> – wie viel Geld pro Monat", "<b>Urlaub</b> – wie viele Tage pro Jahr", "<b>Kündigung</b> – wann und wie"]}]}, {"n": 16, "q": "Welche <b>4 Punkte</b> muss ein Ausbildungsvertrag beinhalten, damit er <b>rechtsgültig</b> ist?", "hint": "", "a": [{"t": "ul", "i": ["<b>schriftlich festgehalten</b> (Papier oder digital)", "<b>Unterschrift des Betriebs</b>", "<b>Unterschrift des Azubis</b>", "<b>Unterschrift der Eltern</b> (bei Minderjährigen)"]}, {"t": "p", "h": "Danach trägt die Kammer (IHK oder Handwerkskammer) den Vertrag ein."}]}, {"n": 17, "q": "Was bedeutet Probezeit?", "hint": "", "a": [{"t": "ul", "i": ["dauert 1 bis 4 Monate", "Betrieb und Azubi prüfen, ob die Ausbildung passt", "beide können jederzeit ohne Grund kündigen – aber schriftlich"]}, {"t": "p", "h": "Danach kann der Betrieb nur noch aus wichtigem Grund kündigen."}]}, {"n": 18, "q": "Nenne <b>3 Pflichten</b> des <b>Ausbilders</b>!", "hint": "= die Rechte des Azubis", "a": [{"t": "ul", "i": ["<b>ausbilden</b> (nur Aufgaben, die zum Beruf gehören)", "<b>Vergütung zahlen</b>", "<b>Ausbildungsmittel kostenlos stellen</b>", "<b>für Berufsschule und Prüfung freistellen</b>", "<b>Zeugnis ausstellen</b>"]}]}, {"n": 19, "q": "Nenne <b>3 Pflichten</b> des <b>Azubis</b>!", "hint": "= die Rechte des Ausbilders", "a": [{"t": "ul", "i": ["<b>Lernpflicht</b>", "<b>Berufsschulpflicht</b>", "<b>Weisungen befolgen</b>", "<b>Sorgfaltspflicht</b> (Werkzeug, Material)", "<b>Schweigepflicht</b> (Betriebsgeheimnisse)", "<b>Berichtsheft führen</b>", "<b>Meldepflicht</b> (krank: sofort melden)"]}]}, {"n": 20, "q": "Was ist ein Berichtsheft?", "hint": "", "a": [{"t": "p", "h": "Das Tagebuch der Ausbildung:"}, {"t": "ul", "i": ["Der Azubi schreibt regelmäßig auf, was er gelernt hat – während der Arbeitszeit.", "Der Ausbilder kontrolliert und unterschreibt."]}, {"t": "p", "h": "Ohne Berichtsheft keine Zulassung zur Prüfung!"}]}, {"n": 21, "q": "Wie lange dürfen Minderjährige arbeiten?", "hint": "", "a": [{"t": "ul", "i": ["höchstens 8 Stunden am Tag", "höchstens 40 Stunden und 5 Tage pro Woche", "nur zwischen 6 und 20 Uhr", "Pause: 30 Min. ab 4,5 Stunden, 60 Min. ab 6 Stunden"]}]}, {"n": 22, "q": "Welche <b>Aufgaben</b> haben <b>Geldinstitute</b>? Nenne 4!", "hint": "", "a": [{"t": "ul", "i": ["<b>Konten führen</b>", "<b>Zahlungsverkehr</b> abwickeln (Überweisung, Karte)", "<b>Sparen</b> ermöglichen (Zinsen)", "<b>Kredite</b> vergeben (z. B. fürs Auto)", "<b>beraten</b>"]}, {"t": "p", "h": "Geldinstitute sind Banken und Sparkassen."}]}, {"n": 23, "q": "Erkläre den Begriff <b>bargeldloser Zahlungsverkehr</b>!", "hint": "", "a": [{"t": "p", "h": "<b>Bezahlen ohne Münzen und Scheine:</b>"}, {"t": "p", "h": "<b>Das Geld wird von einem Konto auf ein anderes gebucht.</b>"}, {"t": "p", "h": ""}, {"t": "p", "h": "<i>Beispiele:</i> Überweisung, Dauerauftrag, Lastschrift, Karte, Handy"}]}, {"n": 24, "q": "Erkläre den <b>Unterschied</b> zwischen <b>Dauerauftrag</b> und <b>Lastschrift</b> an <b>Beispielen</b>!", "hint": "", "a": [{"t": "tab", "r": [["<b>Dauerauftrag</b>", "<b>Lastschrift</b>"], ["<b>Ich überweise</b> regelmäßig", "<b>Die Firma holt</b> das Geld ab"], ["<b>immer gleicher Betrag</b>", "<b>Betrag kann sich ändern</b>"], ["<i>Beispiel:</i> <b>Miete</b>", "<i>Beispiel:</i> <b>Handyrechnung</b>"]]}]}, {"n": 25, "q": "Nenne <b>3 Vorteile</b> von <b>Online-Banking</b>!", "hint": "", "a": [{"t": "ul", "i": ["<b>rund um die Uhr</b>", "<b>von überall</b> (Handy, Computer)", "<b>Kontostand immer im Blick</b>", "<b>schnell</b>, kein Weg zur Bank", "<b>oft günstiger</b>"]}, {"t": "p", "h": "Online-Banking = Bankgeschäfte übers Internet"}]}, {"n": 26, "q": "Nenne <b>3 Nachteile</b> von <b>Online-Banking</b>!", "hint": "", "a": [{"t": "ul", "i": ["<b>Betrug</b> (gefälschte E-Mails und Webseiten)", "<b>Hacker</b>, Datenklau", "<b>Technik nötig</b> (Handy, Internet)", "<b>keine persönliche Beratung</b>"]}, {"t": "p", "h": "PIN und TAN nie weitergeben – die Bank fragt nie danach!"}]}, {"n": 27, "q": "Warum <b>sparen</b> Menschen Geld? Nenne <b>4 Gründe</b>!", "hint": "", "a": [{"t": "ul", "i": ["<b>größere Anschaffungen</b> (Führerschein, Auto)", "<b>Notfälle</b> (Reparatur, kaputte Waschmaschine)", "<b>fürs Alter</b>", "<b>Urlaub und Wünsche</b>", "<b>eigene Wohnung</b>, Familie", "<b>Zinsen bekommen</b>"]}]}, {"n": 28, "q": "Nenne die <b>5 Säulen</b> der <b>Sozialversicherung</b>!", "hint": "", "a": [{"t": "ul", "i": ["<b>Krankenversicherung</b>", "<b>Pflegeversicherung</b>", "<b>Rentenversicherung</b>", "<b>Arbeitslosenversicherung</b>", "<b>Unfallversicherung</b>"]}, {"t": "p", "h": "Für Azubis und Arbeitnehmer Pflicht."}]}, {"n": 29, "q": "Wer zahlt die Beiträge zur Sozialversicherung?", "hint": "", "a": [{"t": "ul", "i": ["Arbeitgeber und Arbeitnehmer je etwa zur Hälfte", "Unfallversicherung: nur der Arbeitgeber"]}, {"t": "p", "h": "Der Anteil des Arbeitnehmers wird direkt vom Lohn abgezogen."}]}, {"n": 30, "q": "<i>Fall:</i> Jonas stürzt auf der Baustelle vom Gerüst. <b>Welche Versicherung?</b>", "hint": "", "a": [{"t": "p", "h": "<b>Unfallversicherung</b>"}, {"t": "p", "h": "<b>zahlt bei Arbeits- und Wegeunfällen:</b> Behandlung, Reha, Umschulung"}, {"t": "p", "h": "<i>Wegeunfall</i> = Unfall auf dem Weg zur Arbeit oder nach Hause"}]}, {"n": 31, "q": "<i>Fall:</i> Lisa ist krank und muss zum Arzt. <b>Welche Versicherung?</b>", "hint": "", "a": [{"t": "p", "h": "<b>Krankenversicherung</b>"}, {"t": "p", "h": "<b>zahlt Arzt, Medikamente, Krankenhaus</b>"}, {"t": "p", "h": "Den Lohn zahlt die ersten 6 Wochen der Betrieb weiter."}]}, {"n": 32, "q": "<i>Fall:</i> Die Firma von Felix ist pleite. <b>Welche Versicherung?</b>", "hint": "", "a": [{"t": "p", "h": "<b>Arbeitslosenversicherung</b>"}, {"t": "p", "h": "<b>zahlt Arbeitslosengeld</b>"}, {"t": "p", "h": "Die Agentur für Arbeit hilft bei der Jobsuche."}]}, {"n": 33, "q": "<i>Fall:</i> Herr Schmidt ist 67 und hört auf zu arbeiten. <b>Welche Versicherung?</b>", "hint": "", "a": [{"t": "p", "h": "<b>Rentenversicherung</b>"}, {"t": "p", "h": "<b>zahlt jeden Monat Rente im Alter</b>"}, {"t": "p", "h": "Wer arbeitet, zahlt die Rente der Älteren (Generationenvertrag)."}]}, {"n": 34, "q": "<i>Fall:</i> Frau Weber kann sich nicht mehr allein waschen. <b>Welche Versicherung?</b>", "hint": "", "a": [{"t": "p", "h": "<b>Pflegeversicherung</b>"}, {"t": "p", "h": "<b>zahlt Pflegedienst, Pflegeheim oder Pflegegeld</b>"}, {"t": "p", "h": "Pflegegeld bekommt man, wenn Angehörige pflegen."}]}, {"n": 35, "q": "Was ist der Unterschied zwischen Brutto und Netto?", "hint": "", "a": [{"t": "ul", "i": ["Brutto: Lohn vor den Abzügen – steht im Vertrag", "Netto: Lohn nach den Abzügen – kommt aufs Konto"]}, {"t": "p", "h": "Abgezogen werden Sozialversicherung und Steuern."}]}];
+
+const TOPICS = [
+  {id:1, name:"Schlüsselqualifikationen", mod:"Modul 1–3", cards:[1,2,3]},
+  {id:2, name:"Wege nach der Mittelschule", mod:"Modul 3", cards:[4,5,6]},
+  {id:3, name:"Sektoren und Dienstleistung", mod:"Modul 4", cards:[7,8,9,10]},
+  {id:4, name:"Berufe mit Zukunft", mod:"Modul 5", cards:[11,12,13]},
+  {id:5, name:"Ausbildungsvertrag, Rechte und Pflichten", mod:"", cards:[14,15,16,17,18,19,20,21]},
+  {id:6, name:"Geldinstitute", mod:"", cards:[22,23,24,25,26,27]},
+  {id:7, name:"Sozialversicherung", mod:"", cards:[28,29,30,31,32,33,34,35]},
+];
+
+// Probeprüfung: Wortlaut und Punkte wie in der Abschlussprüfung. Zeilen mit zwei Kästchen = je 1 Punkt.
+const EXAM = [
+ {nr:1, topic:5, max:4, q:"Welche vier Punkte muss ein Ausbildungsvertrag beinhalten, damit er rechtsgültig ist?", cards:[16],
+  groups:[{max:4, rows:[["schriftlich festgehalten"],["Unterschrift des Betriebs"],["Unterschrift des Azubis"],["Unterschrift der Eltern bei Minderjährigen"]]}]},
+ {nr:2, topic:5, max:6, q:"Nenne sechs Bestandteile, die ein Berufsausbildungsvertrag enthalten muss.", cards:[14,15],
+  groups:[{max:6, rows:[["Art und Ziel der Ausbildung"],["Beginn und Dauer"],["Ausbildungsort"],["tägliche Arbeitszeit"],["Probezeit"],["Vergütung"],["Urlaub"],["Kündigung"]]}]},
+ {nr:3, topic:5, max:6, q:"Nenne je drei Pflichten: Ausbilder/in und Azubi.", cards:[18,19],
+  groups:[{label:"Ausbilder/in", max:3, rows:[["ausbilden"],["Vergütung zahlen"],["Ausbildungsmittel kostenlos stellen"],["für Berufsschule und Prüfung freistellen"],["Zeugnis ausstellen"]]},
+          {label:"Azubi", max:3, rows:[["Lernpflicht"],["Berufsschulpflicht"],["Weisungen befolgen"],["Sorgfaltspflicht"],["Schweigepflicht"],["Berichtsheft führen"],["Meldepflicht"]]}]},
+ {nr:4, topic:3, max:4, q:"Warum arbeiten immer mehr Menschen im Dienstleistungsbereich? Erkläre an konkreten Beispielen.", cards:[9,10],
+  groups:[{max:4, parts:["Grund","Beispiel"], rows:[["Maschinen übernehmen die Arbeit"],["Produkte werden im Ausland billiger hergestellt"],["Menschen werden älter"],["Technik wird komplizierter"],["mehr Freizeit und Geld"]]}]},
+ {nr:5, topic:4, max:6, q:"Welche Ausbildungsberufe sind in unserer heutigen Zeit zukunftssicher? Nenne 3 Ausbildungsberufe und begründe deine Auswahl.", cards:[12,13],
+  groups:[{max:6, parts:["Beruf","Begründung"], rows:[["Pflegefachassistent/in"],["Elektroniker/in"],["Anlagenmechaniker/in SHK"],["Berufskraftfahrer/in"],["Fachkraft für Lagerlogistik"],["Kinderpfleger/in"],["ein anderer echter Ausbildungsberuf"]]}]},
+ {nr:6, topic:2, max:3, q:"Nenne drei unterschiedliche Möglichkeiten, die du nach dem Mittelschulabschluss hast.", cards:[5],
+  groups:[{max:3, rows:[["duale Ausbildung"],["Berufsfachschule"],["Berufsgrundschuljahr (BGJ)"],["Berufsvorbereitungsjahr (BVJ)"],["Berufsvorbereitende Bildungsmaßnahme (BvB)"],["FSJ / Bundesfreiwilligendienst"],["ungelernt arbeiten"]]}]},
+ {nr:7, topic:1, max:4, q:"Schlüsselkompetenzen sind eine wichtige Voraussetzung für den beruflichen Erfolg. Beschreibe zwei Punkte, die du benötigst, um in der Arbeitswelt von morgen bestehen zu können.", cards:[2,3],
+  groups:[{max:4, parts:["genannt","beschrieben"], rows:[["Teamfähigkeit"],["Zuverlässigkeit"],["Flexibilität"],["Mobilität"],["Lernbereitschaft"],["Kommunikationsfähigkeit"]]}]},
+ {nr:8, topic:6, max:2, q:"Erkläre den Begriff „bargeldloser Zahlungsverkehr“.", cards:[23],
+  groups:[{max:2, rows:[["Bezahlen ohne Münzen und Scheine"],["Geld wird von einem Konto auf ein anderes gebucht"]]}]},
+ {nr:9, topic:6, max:4, q:"Welche Aufgaben haben Geldinstitute?", cards:[22],
+  groups:[{max:4, rows:[["Konten führen"],["Zahlungsverkehr abwickeln"],["Sparen ermöglichen"],["Kredite vergeben"],["beraten"]]}]},
+ {nr:10, topic:6, max:6, q:"Nenne je drei Vor- und Nachteile von Online-Banking.", cards:[25,26],
+  groups:[{label:"Vorteile", max:3, rows:[["rund um die Uhr"],["von überall"],["Kontostand immer im Blick"],["schnell, kein Weg zur Bank"],["oft günstiger"]]},
+          {label:"Nachteile", max:3, rows:[["Betrug (gefälschte E-Mails)"],["Hacker, Datenklau"],["Technik nötig"],["keine persönliche Beratung"]]}]},
+ {nr:11, topic:6, max:3, q:"Erkläre den Unterschied zwischen Dauerauftrag und Lastschrift anhand selbstgewählter Beispiele.", cards:[24],
+  groups:[{max:3, rows:[["Dauerauftrag: Ich überweise regelmäßig den gleichen Betrag"],["Lastschrift: Die Firma holt das Geld ab, der Betrag kann sich ändern"],["zu beiden ein passendes Beispiel"]]}]},
+ {nr:12, topic:6, max:4, q:"Warum sparen Menschen Geld? Nenne vier Gründe.", cards:[27],
+  groups:[{max:4, rows:[["größere Anschaffungen"],["Notfälle"],["fürs Alter"],["Urlaub und Wünsche"],["eigene Wohnung, Familie"],["Zinsen bekommen"]]}]},
+ {nr:13, topic:7, max:5, q:"Die 5 Säulen der Sozialversicherung: Nenne alle fünf.", cards:[28],
+  groups:[{max:5, rows:[["Krankenversicherung"],["Pflegeversicherung"],["Rentenversicherung"],["Arbeitslosenversicherung"],["Unfallversicherung"]]}]},
+ {nr:14, topic:7, max:2, q:"Beschreibe EINE der 5 Säulen!", cards:[31,29],
+  groups:[{max:2, rows:[["Wann sie hilft (z. B. bei Krankheit)"],["Was sie zahlt (z. B. Arzt, Medikamente) oder wer die Beiträge zahlt"]]}]},
+ {nr:15, topic:7, max:5, q:"Welche Versicherung ist jeweils zuständig?", cases:[30,31,32,33,34], cards:[30,31,32,33,34],
+  groups:[{max:5, rows:[["Jonas: Unfallversicherung"],["Lisa: Krankenversicherung"],["Felix: Arbeitslosenversicherung"],["Herr Schmidt: Rentenversicherung"],["Frau Weber: Pflegeversicherung"]]}]},
+];
+
+/* ---------- Speicher (nur in diesem Browser) ---------- */
+const KEY="wib-lernkarten-v1";
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"{}");return s&&typeof s==="object"?s:{}}catch(e){return {}}}
+let S=Object.assign({box:{},topics:[1,2,3,4,5,6,7],onlyExam:false,size:10,exams:[]},load());
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function box(n){return S.box[n]||1}
+
+// Lehrkraft-Link: #themen-123 öffnet nur die Themen 1, 2 und 3
+(function(){const m=/^#themen-(\d+)$/.exec(location.hash||"");if(m){const t=[...new Set(m[1].split("").map(Number).filter(x=>x>=1&&x<=7))];if(t.length){S.topics=t;save()}}})();
+
+const byN=Object.fromEntries(CARDS.map(c=>[c.n,c]));
+const topicOf=n=>TOPICS.find(t=>t.cards.includes(n));
+const isExamCard=c=>/<b>/.test(c.q);
+const strip=h=>{const d=document.createElement("div");d.innerHTML=h;return d.textContent.replace(/\s+/g," ").trim()};
+
+function answerHTML(c){
+  return c.a.map(b=>{
+    if(b.t==="p") return b.h.trim()?`<p>${b.h}</p>`:"";
+    if(b.t==="ul") return `<ul>${b.i.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+    if(b.t==="tab") return `<table>${b.r.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table>`;
+    return "";}).join("");
+}
+function answerText(c){
+  return c.a.map(b=>b.t==="p"?strip(b.h):b.t==="ul"?b.i.map(strip).join(". "):b.r.map(r=>r.map(strip).join(", ")).join(". ")).join(". ");
+}
+
+/* ---------- Vorlesen ---------- */
+const canSpeak=("speechSynthesis" in window)&&typeof SpeechSynthesisUtterance!=="undefined";
+function speak(t){if(!canSpeak)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=.92;speechSynthesis.speak(u)}catch(e){}}
+const speakBtn=(id)=>canSpeak?`<button type="button" class="speak" id="${id}">Vorlesen</button>`:"";
+
+/* ---------- Ansichten ---------- */
+const V=document.getElementById("view");
+let view="start", L=null, X=null, confirmReset=false;
+
+function setNav(){["start","learn","exam"].forEach(v=>document.getElementById("nav-"+v).setAttribute("aria-current",String(view===v)))}
+function go(v){view=v;if(v==="learn"&&!L)startLearn();if(v==="exam"&&!X)startExam();render();window.scrollTo(0,0)}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+
+function poolCards(){
+  return TOPICS.filter(t=>S.topics.includes(t.id)).flatMap(t=>t.cards).map(n=>byN[n]).filter(c=>c&&(!S.onlyExam||isExamCard(c)));
+}
+function topicStats(t){const cs=t.cards.map(n=>byN[n]).filter(Boolean);const sitzt=cs.filter(c=>box(c.n)>=3).length;return {total:cs.length,sitzt}}
+
+function renderStart(){
+  const counts=[1,2,3,4,5].map(f=>CARDS.filter(c=>box(c.n)===f).length);
+  const pool=poolCards();
+  const last=S.exams[S.exams.length-1];
+  V.innerHTML=`
+  <div style="display:flex;flex-direction:column;gap:18px">
+    <section class="panel" aria-labelledby="h-topics">
+      <h2 id="h-topics">Welche Themen hattet ihr schon?</h2>
+      <div class="topics">${TOPICS.map(t=>{const s=topicStats(t);return `
+        <label class="topic" for="t${t.id}">
+          <input type="checkbox" id="t${t.id}" data-topic="${t.id}" ${S.topics.includes(t.id)?"checked":""}>
+          <span class="name">${t.name}</span>
+          <span class="meta"><span>${t.mod?t.mod+" · ":""}${s.sitzt} von ${s.total} Karten sitzen</span>
+          <span class="bar" aria-hidden="true"><i style="width:${Math.round(100*s.sitzt/s.total)}%"></i></span></span>
+        </label>`}).join("")}</div>
+      <div class="row">
+        <label class="check" for="onlyExam"><input type="checkbox" id="onlyExam" ${S.onlyExam?"checked":""}> Nur Karten, die in der Prüfung gefragt werden</label>
+      </div>
+      <p class="muted" style="margin:0">${pool.length} Karten ausgewählt.</p>
+    </section>
+
+    <section class="modes" aria-label="Üben">
+      <button type="button" class="mode" id="go-learn" ${pool.length?"":"disabled"}>
+        <b>Karten lernen</b><span>Frage lesen, Antwort im Kopf oder auf Papier, aufdecken, ehrlich bewerten. Was du noch nicht kannst, kommt öfter dran.</span>
+      </button>
+      <button type="button" class="mode" id="go-exam">
+        <b>Probeprüfung</b><span>Die Fragen aus der Abschlussprüfung mit Punkten. Du schreibst deine Antwort, vergleichst und zählst deine Punkte.${last?` Zuletzt: ${last.p} von ${last.m} Punkten.`:""}</span>
+      </button>
+    </section>
+
+    <section class="panel" aria-labelledby="h-kasten">
+      <h2 id="h-kasten">Mein Karteikasten</h2>
+      <p class="muted" style="margin:0">Jede Karte startet in Fach 1. Wusstest du sie, rückt sie ein Fach weiter. Ab Fach 3 sitzt sie.</p>
+      <div class="kasten">${counts.map((c,i)=>`<div class="fach"><small>Fach ${i+1}</small><strong>${c}</strong><small>${["neu / noch nicht","fast","sitzt","sitzt gut","sitzt sicher"][i]}</small></div>`).join("")}</div>
+      <div class="row">
+        <span class="muted">Karten pro Runde:</span>
+        <span class="seg" role="group" aria-label="Karten pro Runde">${[10,20,0].map(n=>`<button type="button" data-size="${n}" aria-pressed="${S.size===n}">${n||"alle"}</button>`).join("")}</span>
+      </div>
+      ${confirmReset?`<div class="confirm"><b>Wirklich alles zurücksetzen?</b><span>Alle Karten wandern zurück in Fach 1, die Ergebnisse der Probeprüfungen werden gelöscht.</span>
+        <div class="row"><button type="button" class="btn small" id="reset-yes">Ja, zurücksetzen</button><button type="button" class="btn small" id="reset-no">Abbrechen</button></div></div>`
+        :`<div><button type="button" class="btn small" id="reset">Fortschritt zurücksetzen</button></div>`}
+    </section>
+  </div>`;
+  V.querySelectorAll("[data-topic]").forEach(i=>i.addEventListener("change",()=>{const id=+i.dataset.topic;S.topics=i.checked?[...new Set([...S.topics,id])].sort():S.topics.filter(x=>x!==id);save();L=null;X=null;render()}));
+  V.querySelector("#onlyExam").addEventListener("change",e=>{S.onlyExam=e.target.checked;save();L=null;render()});
+  V.querySelectorAll("[data-size]").forEach(b=>b.addEventListener("click",()=>{S.size=+b.dataset.size;save();L=null;render()}));
+  V.querySelector("#go-learn").addEventListener("click",()=>{L=null;go("learn")});
+  V.querySelector("#go-exam").addEventListener("click",()=>{X=null;go("exam")});
+  const r=V.querySelector("#reset");if(r)r.addEventListener("click",()=>{confirmReset=true;render()});
+  const y=V.querySelector("#reset-yes");if(y)y.addEventListener("click",()=>{S.box={};S.exams=[];save();confirmReset=false;L=null;X=null;render()});
+  const no=V.querySelector("#reset-no");if(no)no.addEventListener("click",()=>{confirmReset=false;render()});
+}
+
+/* ---------- Karten lernen ---------- */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startLearn(){
+  const pool=shuffle(poolCards()).sort((a,b)=>box(a.n)-box(b.n));
+  const queue=(S.size?pool.slice(0,S.size):pool).map(c=>c.n);
+  L={queue,i:0,shown:false,done:{1:0,2:0,3:0},retry:new Set(),total:queue.length,note:""};
+}
+function renderLearn(){
+  if(!L||!L.queue.length){V.innerHTML=`<div class="panel"><h2>Keine Karten ausgewählt</h2><p>Wähle auf der Startseite mindestens ein Thema aus.</p><div><button class="btn primary" id="back">Zur Startseite</button></div></div>`;V.querySelector("#back").onclick=()=>go("start");return}
+  if(L.i>=L.queue.length) return renderLearnEnd();
+  const c=byN[L.queue[L.i]], t=topicOf(c.n), f=box(c.n);
+  V.innerHTML=`
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="progress"><span>Karte ${Math.min(L.i+1,L.queue.length)} von ${L.queue.length}</span><span>${t.name} · Fach ${f}</span></div>
+    <article class="card" aria-live="polite">
+      <div class="strip"><span>${c.n}</span><span class="wib">WiB</span></div>
+      <div class="q">
+        ${isExamCard(c)?`<span class="tag">Prüfung</span>`:""}
+        <div class="text">${c.q}</div>
+        ${c.hint?`<div class="hint">${c.hint}</div>`:""}
+        ${speakBtn("sq")}
+      </div>
+      <div class="a ${L.shown?"reveal":""}" id="ans">
+        ${L.shown?answerHTML(c)+speakBtn("sa"):`<div class="cover"><span>Erst selbst überlegen.<br>Sag die Antwort laut oder schreib sie auf.</span></div>`}
+      </div>
+    </article>
+    ${L.shown?`
+      <div class="rate" role="group" aria-label="Wie gut wusstest du es?">
+        <button type="button" class="btn r1" data-rate="1">Noch nicht<small>Taste 1</small></button>
+        <button type="button" class="btn r2" data-rate="2">Teilweise<small>Taste 2</small></button>
+        <button type="button" class="btn r3" data-rate="3">Wusste ich<small>Taste 3</small></button>
+      </div>`
+    :`<details ${L.note?"open":""}><summary>Antwort eintippen (freiwillig)</summary><textarea id="note" aria-label="Deine Antwort">${L.note.replace(/</g,"&lt;")}</textarea></details>
+      <button type="button" class="btn primary" id="show">Antwort aufdecken <span class="muted" style="color:inherit;font-weight:600">(Leertaste)</span></button>`}
+    <div><button type="button" class="btn small" id="stop">Runde beenden</button></div>
+  </div>`;
+  const sq=V.querySelector("#sq");if(sq)sq.onclick=()=>speak(strip(c.q)+". "+strip(c.hint||""));
+  const sa=V.querySelector("#sa");if(sa)sa.onclick=()=>speak(answerText(c));
+  const note=V.querySelector("#note");if(note)note.oninput=e=>L.note=e.target.value;
+  const show=V.querySelector("#show");if(show)show.onclick=reveal;
+  V.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>rate(+b.dataset.rate));
+  V.querySelector("#stop").onclick=()=>{L.queue=L.queue.slice(0,L.i);renderLearnEnd()};
+}
+function reveal(){L.shown=true;renderLearn();const r=V.querySelector("[data-rate]");if(r)r.focus({preventScroll:true})}
+function rate(r){
+  const n=L.queue[L.i];
+  if(r===3){S.box[n]=Math.min(5,box(n)+1)}
+  else if(r===2){S.box[n]=Math.max(2,Math.min(box(n),2))}
+  else {S.box[n]=1}
+  if(r<3&&!L.retry.has(n)){L.retry.add(n);const pos=Math.min(L.queue.length,L.i+4);L.queue.splice(pos,0,n)}
+  L.done[r]++;save();L.i++;L.shown=false;L.note="";renderLearn();window.scrollTo({top:0})
+}
+function renderLearnEnd(){
+  const d=L.done, sum=d[1]+d[2]+d[3];
+  V.innerHTML=`<div class="panel">
+    <h2>Runde geschafft</h2>
+    <p style="margin:0">${sum} Antworten bewertet: <b style="color:var(--good)">${d[3]}× gewusst</b>, <b style="color:var(--mid)">${d[2]}× teilweise</b>, <b style="color:var(--bad)">${d[1]}× noch nicht</b>.</p>
+    <p class="muted" style="margin:0">Karten, die du noch nicht konntest, liegen jetzt in Fach 1 und kommen in der nächsten Runde zuerst.</p>
+    <div class="row"><button type="button" class="btn primary" id="again">Neue Runde</button><button type="button" class="btn" id="home">Zur Startseite</button></div>
+  </div>`;
+  V.querySelector("#again").onclick=()=>{startLearn();render()};
+  V.querySelector("#home").onclick=()=>{L=null;go("start")};
+}
+
+/* ---------- Probeprüfung ---------- */
+function startExam(){
+  const qs=EXAM.filter(e=>S.topics.includes(e.topic));
+  X={qs,i:0,shown:false,ans:{},ticks:{}};
+}
+function groupPts(g,ticks){const n=Object.values(ticks).filter(Boolean).length;return Math.min(g.max,n)}
+function qPts(e){return e.groups.reduce((s,g,gi)=>s+groupPts(g,X.ticks[e.nr+"-"+gi]||{}),0)}
+function renderExam(){
+  if(!X.qs.length){V.innerHTML=`<div class="panel"><h2>Keine Prüfungsfragen</h2><p>Zu den ausgewählten Themen gibt es keine Prüfungsfragen. Wähle auf der Startseite weitere Themen aus.</p><div><button class="btn primary" id="back">Zur Startseite</button></div></div>`;V.querySelector("#back").onclick=()=>go("start");return}
+  if(X.i>=X.qs.length) return renderExamEnd();
+  const e=X.qs[X.i], gotMax=X.qs.reduce((s,q)=>s+q.max,0);
+  const caseList=e.cases?`<ol style="margin:0;padding-left:1.3em">${e.cases.map(n=>`<li>${strip(byN[n].q).replace(/^Fall:\s*/,"").replace(/\s*Welche Versicherung\?$/,"")}</li>`).join("")}</ol>`:"";
+  V.innerHTML=`
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="progress"><span>Frage ${X.i+1} von ${X.qs.length} · Aufgabe ${e.nr} der Prüfung</span><span>${gotMax} Punkte möglich</span></div>
+    <section class="panel">
+      <div class="row" style="justify-content:space-between"><span class="tag">${e.max} Punkte</span>${speakBtn("se")}</div>
+      <div class="exq">${e.q}</div>
+      ${caseList}
+      <label for="ans" class="muted">Deine Antwort (oder auf einem Blatt Papier):</label>
+      <textarea id="ans">${(X.ans[e.nr]||"").replace(/</g,"&lt;")}</textarea>
+      ${X.shown?"":`<button type="button" class="btn primary" id="sol">Lösung zeigen</button>`}
+    </section>
+    ${X.shown?`
+    <section class="panel">
+      <h2>Was hattest du? <span class="pts" id="qp">${qPts(e)} von ${e.max} Punkten</span></h2>
+      <p class="muted" style="margin:0">Hake ehrlich ab, was in deiner Antwort steht. Mehr als ${e.max} Punkte gibt es nicht.</p>
+      <div class="ck">${e.groups.map((g,gi)=>{const parts=g.parts||["gewusst"];const tk=X.ticks[e.nr+"-"+gi]||{};return `
+        <div class="grp">${g.label?`<h3>${g.label} <span>(höchstens ${g.max} Punkte)</span></h3>`:""}
+          ${g.rows.map((r,ri)=>`<div class="ckrow"><span>${r[0]}</span><span class="boxes">${parts.map((p,pi)=>{const k=ri+"-"+pi;return `<label for="c${gi}-${k}"><input type="checkbox" id="c${gi}-${k}" data-g="${gi}" data-k="${k}" ${tk[k]?"checked":""}>${p}</label>`}).join("")}</span></div>`).join("")}
+        </div>`}).join("")}</div>
+      <details><summary>Lösung von den Lernkarten ansehen</summary><div class="model">${e.cards.map(n=>`<div class="a">${answerHTML(byN[n])}</div>`).join("")}</div></details>
+    </section>
+    <div class="row"><button type="button" class="btn primary" id="next">${X.i+1<X.qs.length?"Nächste Frage":"Auswertung"}</button></div>`:""}
+    <div><button type="button" class="btn small" id="quit">Prüfung abbrechen</button></div>
+  </div>`;
+  const se=V.querySelector("#se");if(se)se.onclick=()=>speak(e.q+" "+strip(caseList));
+  V.querySelector("#ans").oninput=ev=>X.ans[e.nr]=ev.target.value;
+  const sol=V.querySelector("#sol");if(sol)sol.onclick=()=>{X.shown=true;renderExam()};
+  V.querySelectorAll("[data-g]").forEach(c=>c.onchange=()=>{const key=e.nr+"-"+c.dataset.g;X.ticks[key]=X.ticks[key]||{};X.ticks[key][c.dataset.k]=c.checked;V.querySelector("#qp").textContent=`${qPts(e)} von ${e.max} Punkten`});
+  const nx=V.querySelector("#next");if(nx)nx.onclick=()=>{X.i++;X.shown=false;renderExam();window.scrollTo({top:0})};
+  V.querySelector("#quit").onclick=()=>{X=null;go("start")};
+}
+function renderExamEnd(){
+  const rows=X.qs.map(e=>({e,p:qPts(e)}));
+  const p=rows.reduce((s,r)=>s+r.p,0), m=rows.reduce((s,r)=>s+r.e.max,0);
+  if(!X.saved){S.exams.push({p,m,d:Date.now()});S.exams=S.exams.slice(-10);save();X.saved=true}
+  const weak=[...new Set(rows.filter(r=>r.p<r.e.max/2).map(r=>r.e.topic))].map(id=>TOPICS.find(t=>t.id===id).name);
+  const prev=S.exams.slice(0,-1).slice(-3);
+  V.innerHTML=`<div style="display:flex;flex-direction:column;gap:14px">
+    <section class="panel">
+      <h2>Auswertung</h2>
+      <div class="row"><span class="big">${p}</span><span>von ${m} Punkten (${Math.round(100*p/m)} %)</span></div>
+      ${prev.length?`<p class="muted" style="margin:0">Frühere Versuche: ${prev.map(x=>`${x.p}/${x.m}`).join(" · ")}</p>`:""}
+      ${weak.length?`<p style="margin:0"><b>Weniger als die Hälfte der Punkte bei:</b> ${weak.join(", ")}. Übe diese Themen mit „Karten lernen“.</p>`:`<p style="margin:0">Überall mindestens die Hälfte der Punkte.</p>`}
+    </section>
+    <section class="panel" style="overflow-x:auto">
+      <table class="result-table"><thead><tr><th>Aufg.</th><th>Frage</th><th class="n">Punkte</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td>${r.e.nr}</td><td>${r.e.q.length>70?r.e.q.slice(0,68)+" …":r.e.q}</td><td class="n" style="color:${r.p>=r.e.max?"var(--good)":r.p>=r.e.max/2?"var(--mid)":"var(--bad)"}">${r.p} / ${r.e.max}</td></tr>`).join("")}
+      </tbody></table>
+    </section>
+    <div class="row"><button type="button" class="btn primary" id="again">Noch einmal</button><button type="button" class="btn" id="home">Zur Startseite</button></div>
+  </div>`;
+  V.querySelector("#again").onclick=()=>{startExam();render()};
+  V.querySelector("#home").onclick=()=>{X=null;go("start")};
+}
+
+/* ---------- Tastatur ---------- */
+document.addEventListener("keydown",ev=>{
+  if(view!=="learn"||!L||ev.target.closest("textarea,input"))return;
+  if(!L.shown&&(ev.key===" "||ev.key==="Enter")){ev.preventDefault();reveal()}
+  else if(L.shown&&["1","2","3"].includes(ev.key)){rate(+ev.key)}
+});
+
+function render(){setNav();if(view==="start")renderStart();else if(view==="learn")renderLearn();else renderExam();
+  document.getElementById("foot").innerHTML=`Dein Fortschritt wird nur in diesem Browser auf diesem Gerät gespeichert. <span class="muted">Für Lehrkräfte: Hängt man an den Link <b>#themen-</b> und die Nummern der behandelten Themen an (z. B. #themen-1234), sind beim Öffnen nur diese Themen ausgewählt.</span>`}
+render();
+</script>
+
+</body></html>
